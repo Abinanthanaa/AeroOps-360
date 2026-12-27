@@ -1,0 +1,11 @@
+flight_id,airline,flight_number,origin,destination,flight_date,departure_delay_min,status
+1,IndiGo,6E201,MAA,DEL,2026-01-01,15,On Time
+2,Air India,AI501,MAA,BOM,2026-01-01,35,Delayed
+3,IndiGo,6E305,DEL,MAA,2026-01-02,45,Delayed
+4,SpiceJet,SG102,MAA,BLR,2026-01-02,10,On Time
+5,Air India,AI610,MAA,HYD,2026-01-03,0,On Time
+6,IndiGo,6E410,BLR,MAA,2026-01-03,60,Delayed
+7,Air India,AI720,DEL,BOM,2026-01-04,25,Delayed
+8,SpiceJet,SG205,HYD,MAA,2026-01-04,5,On Time
+9,IndiGo,6E510,MAA,CCU,2026-01-05,90,Delayed
+10,Air India,AI830,BOM,MAA,2026-01-05,0,On Time

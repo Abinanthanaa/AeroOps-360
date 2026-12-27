@@ -1,0 +1,5 @@
+flight_id,airline,flight_number,origin,destination,flight_date,departure_delay_min,status
+11,IndiGo,6E701,MAA,DEL,2026-01-06,20,Delayed
+12,Air India,AI901,MAA,BOM,2026-01-06,5,On Time
+13,SpiceJet,SG301,BLR,MAA,2026-01-07,40,Delayed
+

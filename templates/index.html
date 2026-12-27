@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroOps 360 | Flight Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header>
+    <h1>✈ AEROOPS 360</h1>
+    <p>FLIGHT INTELLIGENCE PLATFORM</p>
+</header>
+
+<main>
+    <h2>Welcome to AeroOps 360</h2>
+    <p>Monitor flight performance and airline operations.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="upload-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="dashboard">
+        <div class="card">
+            <h3>Total Flights</h3>
+            <h2>{{ total_flights }}</h2>
+        </div>
+        <div class="card">
+            <h3>Delayed Flights</h3>
+            <h2>{{ delayed_flights }}</h2>
+        </div>
+        <div class="card">
+            <h3>Average Delay</h3>
+            <h2>{{ average_delay }} min</h2>
+        </div>
+        <div class="card">
+            <h3>On-Time Performance</h3>
+            <h2>{{ on_time_percentage }}%</h2>
+        </div>
+    </section>
+
+    <section class="status-section">
+        <h2>Flight Status Overview</h2>
+        <div class="status-summary">
+            <div class="status-box">
+                <h3>On-Time Flights</h3>
+                <h2>{{ on_time_flights }}</h2>
+                <p>{{ on_time_percentage }}% of total flights</p>
+                <div class="status-track">
+                    <div class="ontime-fill" style="width: {{ on_time_percentage }}%"></div>
+                </div>
+            </div>
+            <div class="status-box">
+                <h3>Delayed Flights</h3>
+                <h2>{{ delayed_flights }}</h2>
+                <p>{{ delayed_percentage }}% of total flights</p>
+                <div class="status-track">
+                    <div class="delayed-fill" style="width: {{ delayed_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="performance-section">
+        <h2>Airline Performance Analysis</h2>
+
+        {% for item in airline_performance %}
+        <div class="performance-row">
+            <p>{{ item.airline }} — {{ item.average_delay }} min average delay</p>
+            <div class="status-track">
+                <div class="ontime-fill"
+                     style="width: {{ (item.average_delay / 90 * 100) if item.average_delay < 90 else 100 }}%">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="status-section">
+        <h2>📊 Airline Delay Comparison</h2>
+        <p>Compare average departure delays between airlines.</p>
+        <div style="max-width: 750px; margin: 25px auto;">
+            <canvas id="airlineChart"></canvas>
+        </div>
+    </section>
+
+    <section class="status-section">
+        <h2>📁 Upload Flight Dataset</h2>
+        <p>Upload a CSV file containing flight records.</p>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit">Upload CSV</button>
+        </form>
+
+        <p>Required columns: flight_id, airline, flight_number, origin, destination, flight_date, departure_delay_min, status.</p>
+        <p>Uploading replaces the current flight dataset.</p>
+    </section>
+
+    <section class="flight-section">
+        <h2>Search and Manage Flights</h2>
+
+        <form action="/search" method="GET" class="search-form">
+
+            <input type="text" name="search"
+                   placeholder="Search airline, flight or route"
+                   value="{{ request.args.get('search', '') }}">
+
+            <select name="status" class="status-select">
+                <option value="">All Status</option>
+                <option value="On Time" {% if status_filter == "On Time" %}selected{% endif %}>On Time</option>
+                <option value="Delayed" {% if status_filter == "Delayed" %}selected{% endif %}>Delayed</option>
+            </select>
+
+            <select name="airline" class="status-select">
+                <option value="">All Airlines</option>
+                {% for airline in airline_names %}
+                <option value="{{ airline }}" {% if airline_filter == airline %}selected{% endif %}>
+                    {{ airline }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="flight_date">Flight Date</label>
+            <input type="date" id="flight_date" name="flight_date"
+                   class="status-select" value="{{ date_filter }}">
+
+            <select name="sort" class="status-select">
+                <option value="">Default Order</option>
+                <option value="highest" {% if sort_filter == "highest" %}selected{% endif %}>Highest Delay First</option>
+                <option value="lowest" {% if sort_filter == "lowest" %}selected{% endif %}>Lowest Delay First</option>
+            </select>
+
+            <button type="submit">Apply Filters</button>
+            <a href="/" class="clear-button">Clear All</a>
+        </form>
+
+        <h2>Flight Records</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Flight ID</th>
+                    <th>Airline</th>
+                    <th>Flight Number</th>
+                    <th>Flight Date</th>
+                    <th>Route</th>
+                    <th>Delay</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for flight in flights %}
+                <tr>
+                    <td>{{ flight.flight_id }}</td>
+                    <td>{{ flight.airline }}</td>
+                    <td>{{ flight.flight_number }}</td>
+                    <td>{{ flight.flight_date }}</td>
+                    <td>{{ flight.origin }} → {{ flight.destination }}</td>
+                    <td>{{ flight.departure_delay_min }} min</td>
+                    <td>
+                        {% if flight.status == "Delayed" %}
+                            <span class="delayed">{{ flight.status }}</span>
+                        {% else %}
+                            <span class="ontime">{{ flight.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="no-results">No flights found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<script>
+    const airlineLabels = {{ airline_performance | map(attribute='airline') | list | tojson }};
+    const delayValues = {{ airline_performance | map(attribute='average_delay') | list | tojson }};
+
+    new Chart(document.getElementById("airlineChart"), {
+        type: "bar",
+        data: {
+            labels: airlineLabels,
+            datasets: [{
+                label: "Average Delay (minutes)",
+                data: delayValues,
+                backgroundColor: ["#39C6F0", "#20D6A1", "#FF657A"],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: { color: "#DCEBFA" }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#DCEBFA" },
+                    grid: { color: "#263D59" }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: "#DCEBFA" },
+                    grid: { color: "#263D59" }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
